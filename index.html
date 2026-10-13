@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Винтажная Клик-игра</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Клик-игра</h1>
+        <div class="controls-panel">
+            <div id="setup-row" class="row">
+                <label for="time-input">Время (сек):</label>
+                <input type="number" id="time-input" value="60" min="5" max="300">
+            </div>
+
+            <div id="preset-row" class="row">
+                <button class="btn-preset" onclick="setTimePreset(15)">15 сек</button>
+                <button class="btn-preset" onclick="setTimePreset(30)">30 сек</button>
+                <button class="btn-preset" onclick="setTimePreset(60)">60 сек</button>
+            </div>
+
+            <div class="row">
+                <button id="start-btn" onclick="startGame()">Начать игру</button>
+            </div>
+
+            <div id="stats-bar" class="stats-bar hidden">
+                <div class="stat-item">Очки: <span id="score-display" class="stat-value">0</span></div>
+                <div class="stat-item">Время: <span id="timer-display" class="stat-value">60</span>с</div>
+            </div>
+        </div>
+
+        <div id="game-board">
+            <div id="result-overlay" class="result-overlay hidden">
+                <h2 class="result-title">Время вышло!</h2>
+                <p class="result-score">Ваш результат: <strong id="final-score" style="color: var(--burgundy);">0</strong> очков</p>
+                <button onclick="resetGame()">Играть снова</button>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

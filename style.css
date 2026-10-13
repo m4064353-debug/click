@@ -1,0 +1,182 @@
+
+        :root {
+            --beige-bg: #fdf8f2;      
+            --beige-card: #f4ece1;   
+            --burgundy: #701c28;     
+            --cherry: #8a1c2e;      
+            --brown: #4a2c20;         
+            --white: #ffffff;         
+        }
+
+        body {
+            font-family: "Georgia", "Times New Roman", serif;
+            background-color: var(--beige-bg);
+            color: var(--brown);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            background-color: var(--beige-card);
+            border: 3px solid var(--brown);
+            border-radius: 12px;
+            padding: 24px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 8px 20px rgba(74, 44, 32, 0.15);
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--burgundy);
+            margin-top: 0;
+            margin-bottom: 16px;
+            font-size: 28px;
+            letter-spacing: 1px;
+            border-bottom: 2px dashed var(--brown);
+            padding-bottom: 10px;
+        }
+
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        label {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        input[type="number"] {
+            width: 70px;
+            padding: 6px 10px;
+            border: 2px solid var(--brown);
+            border-radius: 6px;
+            background-color: var(--white);
+            color: var(--brown);
+            font-family: inherit;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        button {
+            background-color: var(--burgundy);
+            color: var(--white);
+            border: 2px solid var(--brown);
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-family: inherit;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: var(--cherry);
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-preset {
+            background-color: var(--white);
+            color: var(--brown);
+            padding: 4px 10px;
+            font-size: 14px;
+        }
+
+        .btn-preset:hover {
+            background-color: var(--brown);
+            color: var(--white);
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background-color: var(--white);
+            border: 2px solid var(--brown);
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 5px;
+        }
+
+        .stat-item {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .stat-value {
+            color: var(--cherry);
+        }
+
+        #game-board {
+            position: relative;
+            width: 380px;
+            height: 380px;
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: var(--white);
+            border: 3px solid var(--brown);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: inset 0 0 10px rgba(74, 44, 32, 0.1);
+        }
+
+        .target-box {
+            position: absolute;
+            background-color: var(--cherry);
+            border: 2px solid var(--brown);
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            transition: transform 0.05s;
+        }
+
+        .target-box:active {
+            transform: scale(0.9);
+        }
+
+        .result-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(253, 248, 242, 0.92);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .result-title {
+            font-size: 24px;
+            color: var(--burgundy);
+            margin: 0;
+        }
+
+        .result-score {
+            font-size: 20px;
+            margin: 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
