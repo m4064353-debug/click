@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Social Media and Society</title>
+<style>
+  :root {
+    --ink: #161b22;
+    --ink-soft: #3c4453;
+    --paper: #f4f0e7;
+    --card: #fffdf9;
+    --coral: #e24b3a;
+    --teal: #0f6e68;
+    --amber: #b7791f;
+    --line: rgba(22, 27, 34, 0.12);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0e1218; color: var(--ink); font-family: var(--sans); }
+  button { font-family: inherit; }
+
+  .deck { position: relative; height: 100%; overflow: hidden; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 4.2vh 5.2vw 8vh;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
+    background: var(--paper);
+  }
+  .slide.active { opacity: 1; visibility: visible; transform: none; }
+  .slide.dark { background: var(--ink); color: #f6f2ea; }
+
+  .kicker {
+    font-size: clamp(12px, 1.3vw, 15px);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--teal);
+    margin: 0 0 1.2vh;
+  }
+  .dark .kicker { color: #f0b45a; }
+
+  h1, h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.03em; margin: 0; }
+  h1 { font-size: clamp(46px, 6.4vw, 92px); line-height: 0.96; max-width: 16ch; }
+  h2 { font-size: clamp(32px, 4.2vw, 58px); line-height: 1.05; max-width: 18ch; }
+  .rule { width: 64px; height: 4px; background: var(--coral); border-radius: 4px; margin: 2.2vh 0 0; }
+  .dark .rule { background: #f0b45a; }
+
+  .lead { font-size: clamp(18px, 2vw, 26px); line-height: 1.4; max-width: 36ch; color: var(--ink-soft); margin: 2vh 0 0; }
+  .dark .lead { color: rgba(246, 242, 234, 0.78); }
+
+  .grow { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+  .fill { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; min-height: 0; }
+  .fill .lead, .fill .callout { margin: 0; }
+  .grow.split, .grow.stat-row, .grow.two, .grow.takeaways { align-content: center; align-items: center; }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(22, 27, 34, 0.45);
+    margin-top: auto;
+    padding-top: 1.5vh;
+  }
+  .dark .foot { color: rgba(246, 242, 234, 0.45); }
+
+  /* Title */
+  .title-layout { flex: 1; display: grid; grid-template-columns: 1.4fr 0.9fr; gap: 4vw; align-items: center; }
+  .theme-list { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+  .theme-list li {
+    background: rgba(255, 253, 249, 0.06);
+    border: 1px solid rgba(246, 242, 234, 0.12);
+    border-left: 4px solid var(--coral);
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: clamp(14px, 1.35vw, 18px);
+    line-height: 1.35;
+  }
+  .theme-list li:nth-child(2) { border-left-color: #3dbeB4; }
+  .theme-list li:nth-child(3) { border-left-color: #f0b45a; }
+  .theme-list strong { display: block; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 4px; color: rgba(246,242,234,0.55); font-weight: 600; }
+
+  /* Definition */
+  .quote {
+    font-family: var(--serif);
+    font-size: clamp(28px, 3.3vw, 44px);
+    line-height: 1.2;
+    max-width: 22ch;
+    margin: 0;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 3vh; }
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-size: clamp(14px, 1.4vw, 18px);
+    font-weight: 600;
+  }
+  .split { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 4vw; align-items: center; }
+  .side-note {
+    background: var(--ink);
+    color: #f6f2ea;
+    border-radius: 18px;
+    padding: 28px 26px;
+    font-size: clamp(16px, 1.6vw, 20px);
+    line-height: 1.45;
+  }
+  .side-note span { display: block; color: #f0b45a; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 10px; font-weight: 600; }
+
+  /* Agenda */
+  .agenda { display: flex; flex-direction: column; gap: 14px; margin-top: 3vh; }
+  .agenda article {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    gap: 18px;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 22px;
+  }
+  .agenda .idx { font-family: var(--serif); font-size: clamp(28px, 3vw, 40px); color: var(--coral); }
+  .agenda article:nth-child(2) .idx { color: var(--teal); }
+  .agenda article:nth-child(3) .idx { color: var(--amber); }
+  .agenda h3 { margin: 0; font-size: clamp(18px, 2vw, 26px); font-weight: 600; letter-spacing: -0.02em; }
+
+  /* Section */
+  .section-slide { justify-content: center; }
+  .section-slide .foot { position: absolute; left: 5.2vw; right: 5.2vw; bottom: 4.5vh; margin: 0; }
+  .section-num {
+    font-family: var(--serif);
+    font-size: clamp(80px, 14vw, 180px);
+    line-height: 0.8;
+    color: var(--coral);
+    margin: 0;
+  }
+  .section-slide.s2 .section-num { color: #3dbeb4; }
+  .section-slide.s3 .section-num { color: #f0b45a; }
+  .section-slide h2 { max-width: 16ch; font-size: clamp(36px, 4.6vw, 64px); margin-top: 1vh; }
+
+  /* Points */
+  .points { display: grid; gap: 14px; margin-top: 3vh; }
+  .points.three { grid-template-columns: repeat(3, 1fr); }
+  .point {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px 24px 26px;
+    min-height: 220px;
+  }
+  .point .n {
+    font-family: var(--serif);
+    font-size: 28px;
+    color: var(--coral);
+    display: block;
+    margin-bottom: 10px;
+  }
+  .point p { margin: 0; font-size: clamp(16px, 1.55vw, 20px); line-height: 1.4; }
+
+  .checks { list-style: none; margin: 2vh 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .checks li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    font-size: clamp(18px, 1.9vw, 24px);
+    line-height: 1.35;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .mark {
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    margin-top: 2px;
+  }
+  .callout {
+    margin-top: 16px;
+    background: var(--coral);
+    color: white;
+    border-radius: 16px;
+    padding: 18px 20px;
+    font-size: clamp(18px, 1.9vw, 24px);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .issues { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 3vh; }
+  .issue {
+    border-radius: 18px;
+    padding: 26px 22px;
+    min-height: 210px;
+    color: #f6f2ea;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .issue:nth-child(1) { background: #1e3a4c; }
+  .issue:nth-child(2) { background: #0f6e68; }
+  .issue:nth-child(3) { background: #9a3412; }
+  .issue span { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.75; }
+  .issue strong { font-family: var(--serif); font-size: clamp(26px, 2.6vw, 36px); font-weight: 600; margin-top: 8px; }
+
+  .stat-row { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 4vw; align-items: center; }
+  .stat {
+    font-family: var(--serif);
+    font-size: clamp(54px, 6vw, 84px);
+    line-height: 0.9;
+    color: var(--teal);
+    margin: 0;
+  }
+  .stat small { display: block; font-family: var(--sans); font-size: 16px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 8px; font-weight: 600; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .panel { border-radius: 18px; padding: 26px 24px; }
+  .panel.good { background: #e7f3f1; }
+  .panel.bad { background: #fde8e4; }
+  .panel h3 { margin: 0 0 12px; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .panel.good h3 { color: var(--teal); }
+  .panel.bad h3 { color: var(--coral); }
+  .panel ul { margin: 0; padding-left: 18px; }
+  .panel li { font-size: clamp(16px, 1.6vw, 20px); line-height: 1.45; margin: 8px 0; }
+
+  .balance { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 2vh; }
+  .balance article {
+    background: var(--card);
+    border-top: 5px solid var(--teal);
+    border-radius: 14px;
+    padding: 22px 18px;
+    font-size: clamp(18px, 1.8vw, 24px);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .balance article:nth-child(2) { border-top-color: var(--coral); }
+  .balance article:nth-child(3) { border-top-color: var(--amber); }
+
+  .takeaways { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; align-items: center; }
+  .reminders { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .reminders li {
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    gap: 12px;
+    align-items: center;
+    font-size: clamp(16px, 1.7vw, 22px);
+    background: rgba(255,253,249,0.06);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .reminders b {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--coral); color: white; font-size: 16px;
+  }
+
+  .thanks { text-align: left; }
+  .thanks h1 { font-size: clamp(56px, 7vw, 100px); max-width: 12ch; }
+  .thanks p { font-size: clamp(20px, 2.2vw, 30px); margin: 2vh 0 0; color: rgba(246,242,234,0.75); }
+
+  .hud {
+    position: fixed;
+    z-index: 30;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(14, 18, 24, 0.92);
+    color: #f6f2ea;
+    border-radius: 999px;
+    padding: 6px 8px 6px 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  .hud span { min-width: 64px; text-align: center; font-size: 13px; letter-spacing: 0.08em; }
+  .hud button {
+    width: 36px; height: 36px; border: 0; border-radius: 50%;
+    background: rgba(255,255,255,0.08); color: white; font-size: 22px; cursor: pointer;
+  }
+  .hud button:hover { background: rgba(255,255,255,0.18); }
+  .notes {
+    display: none;
+    position: fixed;
+    z-index: 40;
+    left: 22px; right: 22px; bottom: 78px;
+    background: #fffdf9;
+    color: var(--ink);
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 16px 50px rgba(0,0,0,0.28);
+    max-height: 28vh;
+    overflow: auto;
+  }
+  .notes.show { display: block; }
+  .notes small { display: block; letter-spacing: 0.14em; text-transform: uppercase; color: var(--coral); font-weight: 700; margin-bottom: 6px; }
+  .notes p { margin: 0; font-size: 16px; line-height: 1.45; }
+
+  .progress {
+    position: fixed; z-index: 30; top: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,0.08);
+  }
+  .progress i { display: block; height: 100%; width: 0; background: var(--coral); }
+
+  @media (max-width: 800px) {
+    .title-layout, .split, .stat-row, .two, .takeaways, .points.three, .issues, .balance { grid-template-columns: 1fr; }
+    .slide { padding: 7vh 6vw 12vh; }
+    .point { min-height: 0; }
+  }
+
+  @media print {
+    .hud, .hint, .notes, .progress { display: none !important; }
+    .slide {
+      position: relative; opacity: 1; visibility: visible; transform: none;
+      height: 100vh; page-break-after: always; break-after: page;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="progress"><i id="bar"></i></div>
+<div class="deck" id="deck">
+
+  <section class="slide dark active" data-notes="Hello everyone! Today I want to talk about social media and its impact on society.">
+    <div class="title-layout">
+      <div>
+        <p class="kicker">Topic 4 · Presentation</p>
+        <h1>Social Media and Society</h1>
+        <div class="rule"></div>
+        <p class="lead">How social media shapes what we think, how we act together, and how we feel.</p>
+      </div>
+      <ol class="theme-list">
+        <li><strong>Part 1</strong>Public opinion and behavior</li>
+        <li><strong>Part 2</strong>Activism and social change</li>
+        <li><strong>Part 3</strong>Mental health</li>
+      </ol>
+    </div>
+    <div class="foot"><span>Social Media and Society</span><span>01</span></div>
+  </section>
+
+  <section class="slide" data-notes="First, we should know what social media is. Social media means websites or apps where people can connect, share, and communicate with each other. It is a big part of our daily lives. Almost all people use Instagram, Telegram, TikTok, Facebook, and other platforms every day. But social media has both good and bad sides.">
+    <p class="kicker">Introduction</p>
+    <h2>What is social media?</h2>
+    <div class="grow split">
+      <div>
+        <p class="quote">Websites and apps where people connect, share, and communicate.</p>
+        <div class="chips">
+          <span class="chip">Instagram</span>
+          <span class="chip">Telegram</span>
+          <span class="chip">TikTok</span>
+          <span class="chip">Facebook</span>
+        </div>
+      </div>
+      <div class="side-note">
+        <span>Both sides</span>
+        Social media is a big part of daily life. It can help us — and it can also harm us.
+      </div>
+    </div>
+    <div class="foot"><span>Introduction</span><span>02</span></div>
+  </section>
+
+  <section class="slide" data-notes="Today I will talk about three things: the influence of social media on public opinion and behavior, its role in activism and social change, and the mental health implications of social media usage.">
+    <p class="kicker">Outline</p>
+    <h2>Three questions for today</h2>
+    <div class="agenda">
+      <article>
+        <div class="idx">01</div>
+        <h3>How does social media influence public opinion and behavior?</h3>
+      </article>
+      <article>
+        <div class="idx">02</div>
+        <h3>How does it support activism and social change?</h3>
+      </article>
+      <article>
+        <div class="idx">03</div>
+        <h3>What does it do to our mental health?</h3>
+      </article>
+    </div>
+    <div class="foot"><span>Outline</span><span>03</span></div>
+  </section>
+
+  <section class="slide dark section-slide" data-notes="First, social media has a big influence on people’s opinions and behavior.">
+    <p class="section-num">01</p>
+    <p class="kicker">Part one</p>
+    <h2>The influence of social media on public opinion and behavior</h2>
+    <div class="foot"><span>Public opinion</span><span>04</span></div>
+  </section>
+
+  <section class="slide" data-notes="People can learn about different topics through social media. They can read news, watch videos, and share their ideas. For example, when something important happens in the world, people can learn about it very quickly.">
+    <p class="kicker">01 · Public opinion</p>
+    <h2>News travels in minutes</h2>
+    <div class="fill">
+    <div class="points three">
+      <article class="point"><span class="n">01</span><p>People read news, watch videos, and share their ideas.</p></article>
+      <article class="point"><span class="n">02</span><p>They learn about many different topics every day.</p></article>
+      <article class="point"><span class="n">03</span><p>When something important happens, the world hears about it very quickly.</p></article>
+    </div>
+    </div>
+    <div class="foot"><span>Public opinion and behavior</span><span>05</span></div>
+  </section>
+
+  <section class="slide" data-notes="Social media can also change the way people think. Sometimes, people believe everything they see online. But not all information is true. That is why we should always check information before sharing it.">
+    <p class="kicker">01 · Public opinion</p>
+    <h2>It can change how people think</h2>
+    <div class="grow">
+      <ul class="checks">
+        <li><span class="mark">✓</span><span>Social media can change opinions and behavior.</span></li>
+        <li><span class="mark">✓</span><span>Sometimes people believe everything they see online.</span></li>
+        <li><span class="mark">✓</span><span>Not all information on social media is true.</span></li>
+      </ul>
+      <div class="callout">Always check information before you share it.</div>
+    </div>
+    <div class="foot"><span>Public opinion and behavior</span><span>06</span></div>
+  </section>
+
+  <section class="slide dark section-slide s2" data-notes="Second, social media can help people make positive changes in society.">
+    <p class="section-num">02</p>
+    <p class="kicker">Part two</p>
+    <h2>The role of social media in activism and social change</h2>
+    <div class="foot"><span>Activism</span><span>07</span></div>
+  </section>
+
+  <section class="slide" data-notes="People use social media to talk about important problems, such as education, the environment, and human rights. They can share information and support people who need help.">
+    <p class="kicker">02 · Activism</p>
+    <h2>A place to talk about real problems</h2>
+    <div class="fill">
+      <div class="issues">
+        <article class="issue"><span>Issue</span><strong>Education</strong></article>
+        <article class="issue"><span>Issue</span><strong>Environment</strong></article>
+        <article class="issue"><span>Issue</span><strong>Human rights</strong></article>
+      </div>
+      <p class="lead">People share information and support those who need help.</p>
+    </div>
+    <div class="foot"><span>Activism and social change</span><span>08</span></div>
+  </section>
+
+  <section class="slide" data-notes="For example, when people want to help others, they can share a post and reach thousands of people. Social media helps people work together and share their ideas. It gives everyone a chance to speak and be heard.">
+    <p class="kicker">02 · Activism</p>
+    <h2>One post can travel far</h2>
+    <div class="grow stat-row">
+      <p class="stat"><small>For example</small>Thousands of people</p>
+      <ul class="checks">
+        <li><span class="mark">✓</span><span>A shared post can reach people who want to help.</span></li>
+        <li><span class="mark">✓</span><span>People work together and exchange ideas.</span></li>
+        <li><span class="mark">✓</span><span>Everyone gets a chance to speak and be heard.</span></li>
+      </ul>
+    </div>
+    <div class="foot"><span>Activism and social change</span><span>09</span></div>
+  </section>
+
+  <section class="slide dark section-slide s3" data-notes="Third, social media can also affect our mental health.">
+    <p class="section-num">03</p>
+    <p class="kicker">Part three</p>
+    <h2>Mental health implications of social media usage</h2>
+    <div class="foot"><span>Mental health</span><span>10</span></div>
+  </section>
+
+  <section class="slide" data-notes="On the positive side, it helps us stay in touch with friends and family. We can also find useful information and learn new things. However, spending too much time on social media can be bad for us. Some people compare their lives with others. They may feel unhappy because they think other people’s lives are perfect. Also, using social media for many hours can affect our sleep and studies.">
+    <p class="kicker">03 · Mental health</p>
+    <h2>Helpful, until it is too much</h2>
+    <div class="grow">
+    <div class="two">
+      <div class="panel good">
+        <h3>Positive side</h3>
+        <ul>
+          <li>Stay in touch with friends and family</li>
+          <li>Find useful information</li>
+          <li>Learn new things</li>
+        </ul>
+      </div>
+      <div class="panel bad">
+        <h3>When we use it too much</h3>
+        <ul>
+          <li>We compare our lives with other people</li>
+          <li>Their lives look perfect, so we feel unhappy</li>
+          <li>Sleep and studies can suffer</li>
+        </ul>
+      </div>
+    </div>
+    </div>
+    <div class="foot"><span>Mental health</span><span>11</span></div>
+  </section>
+
+  <section class="slide" data-notes="We should remember that everything we see on social media is not always real. It is important to spend time with family and friends, do sports, and enjoy real life.">
+    <p class="kicker">03 · Mental health</p>
+    <h2>Not everything online is real</h2>
+    <p class="lead">Balance the screen with real life.</p>
+    <div class="fill">
+      <div class="balance">
+        <article>Spend time with family and friends</article>
+        <article>Do sports and move your body</article>
+        <article>Enjoy life away from the screen</article>
+      </div>
+      <div class="callout">What we see on social media is not always real life.</div>
+    </div>
+    <div class="foot"><span>Mental health</span><span>12</span></div>
+  </section>
+
+  <section class="slide dark" data-notes="In conclusion, social media plays an important role in modern society. It helps us communicate, learn new things, and support others. But it also has some negative effects. I think social media is a useful tool if we use it wisely. We should control our time online and always think carefully about what we see and share.">
+    <p class="kicker">Conclusion</p>
+    <div class="grow takeaways">
+      <div>
+        <h2>A useful tool, if we use it wisely</h2>
+        <div class="rule"></div>
+        <p class="lead">It helps us communicate, learn, and support others. It also has negative effects.</p>
+      </div>
+      <ol class="reminders">
+        <li><b>1</b><span>Control your time online.</span></li>
+        <li><b>2</b><span>Think carefully about what you see.</span></li>
+        <li><b>3</b><span>Think carefully about what you share.</span></li>
+      </ol>
+    </div>
+    <div class="foot"><span>Conclusion</span><span>13</span></div>
+  </section>
+
+  <section class="slide dark thanks" data-notes="Thank you for your attention! I am happy to answer your questions.">
+    <div class="grow">
+      <p class="kicker">The end</p>
+      <h1>Thank you for your attention</h1>
+      <p>Questions?</p>
+    </div>
+    <div class="foot"><span>Social Media and Society</span><span>14</span></div>
+  </section>
+
+</div>
+
+<div class="notes" id="notes">
+  <small>Speaker notes · press N to hide before you present</small>
+  <p id="notes-text"></p>
+</div>
+
+<div class="hud">
+  <button id="prev" type="button" aria-label="Previous slide">‹</button>
+  <span id="count">1 / 14</span>
+  <button id="next" type="button" aria-label="Next slide">›</button>
+</div>
+<script>
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const bar = document.getElementById("bar");
+  const count = document.getElementById("count");
+  const notes = document.getElementById("notes");
+  const notesText = document.getElementById("notes-text");
+  let i = 0;
+
+  function show(n) {
+    i = (n + slides.length) % slides.length;
+    slides.forEach((s, idx) => s.classList.toggle("active", idx === i));
+    bar.style.width = ((i + 1) / slides.length * 100) + "%";
+    count.textContent = (i + 1) + " / " + slides.length;
+    notesText.textContent = slides[i].dataset.notes || "";
+    history.replaceState(null, "", "#s" + (i + 1));
+  }
+
+  document.getElementById("next").onclick = () => show(i + 1);
+  document.getElementById("prev").onclick = () => show(i - 1);
+
+  document.addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    if (e.key === "Home") show(0);
+    if (e.key === "End") show(slides.length - 1);
+    if (e.key === "f" || e.key === "F") {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    if (e.key === "n" || e.key === "N") notes.classList.toggle("show");
+  });
+
+  let startX = 0;
+  document.addEventListener("touchstart", (e) => { startX = e.changedTouches[0].clientX; }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 50) show(dx < 0 ? i + 1 : i - 1);
+  });
+
+  document.getElementById("deck").addEventListener("click", (e) => {
+    if (e.target.closest("button, a, .notes")) return;
+    const x = e.clientX / window.innerWidth;
+    show(x > 0.28 ? i + 1 : i - 1);
+  });
+
+  const fromHash = /^#s(\d+)$/.exec(location.hash);
+  show(fromHash ? Number(fromHash[1]) - 1 : 0);
+</script>
+</body>
+</html>
